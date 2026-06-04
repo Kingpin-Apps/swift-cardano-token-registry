@@ -1,5 +1,5 @@
 {
-  "originHash" : "0d05480a0ee66d3b52839702fea7c7edf9a5ba655a33ccc51df02e6ed491a853",
+  "originHash" : "6a686451b43d74a60061f809063b12a04ef46af86a606a0a84e29f66fcfb9f5b",
   "pins" : [
     {
       "identity" : "base32",
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Kingpin-Apps/swift-nacl.git",
       "state" : {
-        "revision" : "23df3eed6c4a9ac8f906260253604fdb74f7ed7f",
-        "version" : "1.0.1"
+        "revision" : "31015115313f476e068ea57765fb295a2c1a6f01",
+        "version" : "1.0.2"
       }
     },
     {
