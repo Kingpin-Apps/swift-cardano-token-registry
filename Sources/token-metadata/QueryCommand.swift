@@ -12,7 +12,7 @@ struct QueryCommand: AsyncParsableCommand {
     @Argument(help: "The asset subject (policyId || assetNameHex).")
     var subject: String
 
-    @Option(name: .long, help: "Endpoint: mainnet | preprod | preview | <url>. Default: mainnet.")
+    @Option(name: .long, help: "Endpoint: mainnet | preprod | preview | https URL (http allowed only for localhost). Default: mainnet.")
     var endpoint: String = "mainnet"
 
     @Flag(name: .long, help: "Skip post-fetch validation.")
@@ -54,10 +54,18 @@ struct QueryCommand: AsyncParsableCommand {
         case "preprod": return Endpoint.preprod
         case "preview": return Endpoint.preview
         default:
-            guard let url = URL(string: raw), url.scheme != nil else {
+            guard let url = URL(string: raw), let scheme = url.scheme?.lowercased() else {
                 throw ValidationError("--endpoint must be one of mainnet/preprod/preview or a valid URL, got '\(raw)'")
             }
-            return url
+            let isLocalhost = ["localhost", "127.0.0.1", "::1"].contains(url.host?.lowercased() ?? "")
+            switch (scheme, isLocalhost) {
+            case ("https", _), ("http", true):
+                return url
+            default:
+                throw ValidationError(
+                    "--endpoint must use https (http allowed only for localhost), got '\(scheme)://\(url.host ?? "")'"
+                )
+            }
         }
     }
 }

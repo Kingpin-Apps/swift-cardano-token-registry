@@ -2,6 +2,10 @@ import Foundation
 
 public enum ClientError: Error, Equatable, Sendable {
     /// Server returned a 404 (subject not in registry).
+    /// - Note: `RegistryClient` no longer throws this — `fetchEntry` / `fetchProperty`
+    ///   return `nil` and `batchQuery` returns an empty array. The case is retained
+    ///   for SemVer; remove on the next major bump.
+    @available(*, deprecated, message: "RegistryClient now returns nil on 404; this case is no longer thrown.")
     case notFound(subject: String)
 
     /// Server returned a non-success status code.

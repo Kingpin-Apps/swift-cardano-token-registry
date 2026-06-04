@@ -28,7 +28,7 @@ public struct RegistryClient: Sendable {
             .appendingPathComponent(subject.value)
 
         let (data, response) = try await session.data(from: url)
-        switch try classify(response: response, body: data, subject: subject.value) {
+        switch try classify(response: response, body: data) {
         case .empty: return nil
         case .ok(let body):
             return try decode(GoguenRegistryEntry.self, from: body)
@@ -54,7 +54,7 @@ public struct RegistryClient: Sendable {
             .appendingPathComponent(P.propertyName.name)
 
         let (data, response) = try await session.data(from: url)
-        switch try classify(response: response, body: data, subject: subject.value) {
+        switch try classify(response: response, body: data) {
         case .empty: return nil
         case .ok(let body):
             return try decode(Attested<P>.self, from: body)
@@ -81,7 +81,7 @@ public struct RegistryClient: Sendable {
         request.httpBody = encoded
 
         let (data, response) = try await session.data(for: request)
-        switch try classify(response: response, body: data, subject: nil) {
+        switch try classify(response: response, body: data) {
         case .empty: return []
         case .ok(let body):
             return try decode(BatchQueryResponse.self, from: body).subjects
@@ -97,8 +97,7 @@ public struct RegistryClient: Sendable {
 
     private func classify(
         response: URLResponse,
-        body: Data,
-        subject: String?
+        body: Data
     ) throws -> Classified {
         guard let http = response as? HTTPURLResponse else {
             throw ClientError.nonJSONResponse(body: body)
@@ -110,9 +109,6 @@ public struct RegistryClient: Sendable {
             if trimmed?.isEmpty ?? true { return .empty }
             return .ok(body)
         case 404:
-            if let subject = subject {
-                throw ClientError.notFound(subject: subject)
-            }
             return .empty
         default:
             throw ClientError.httpStatus(code: http.statusCode, body: body)

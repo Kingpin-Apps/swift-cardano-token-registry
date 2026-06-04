@@ -35,7 +35,7 @@ struct RegistryClientTests {
         #expect(entry == nil)
     }
 
-    @Test func fetchEntryThrowsNotFoundOn404() async throws {
+    @Test func fetchEntryReturnsNilOn404() async throws {
         MockURLProtocol.reset()
         let subject = Fixtures.aliceSubject
         let url = Endpoint.mainnet
@@ -43,9 +43,8 @@ struct RegistryClientTests {
             .appendingPathComponent(subject.value)
         MockURLProtocol.setResponse(.status(404, Data()), for: url)
 
-        await #expect(throws: ClientError.notFound(subject: subject.value)) {
-            _ = try await self.client().fetchEntry(subject: subject)
-        }
+        let entry = try await client().fetchEntry(subject: subject)
+        #expect(entry == nil)
     }
 
     @Test func fetchEntryThrowsOnServerError() async throws {

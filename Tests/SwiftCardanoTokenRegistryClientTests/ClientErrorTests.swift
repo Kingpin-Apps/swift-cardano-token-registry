@@ -5,6 +5,7 @@ import Foundation
 @Suite("ClientError")
 struct ClientErrorTests {
 
+    @available(*, deprecated)  // exercising the deprecated `.notFound` case
     @Test func notFoundEqualityKeyedBySubject() {
         #expect(ClientError.notFound(subject: "a") == .notFound(subject: "a"))
         #expect(ClientError.notFound(subject: "a") != .notFound(subject: "b"))
@@ -20,6 +21,7 @@ struct ClientErrorTests {
         #expect(ClientError.decoding(underlying: "x") != .decoding(underlying: "y"))
     }
 
+    @available(*, deprecated)  // exercising the deprecated `.notFound` case
     @Test func differentVariantsAreNotEqual() {
         #expect(ClientError.notFound(subject: "a") != .decoding(underlying: "a"))
     }
