@@ -1,27 +1,45 @@
-// swift-tools-version: 6.3
+// swift-tools-version: 6.0
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
 
 let package = Package(
-    name: "swift-cardano-token-registry",
+    name: "SwiftCardanoTokenRegistry",
+    platforms: [
+        .iOS(.v16),
+        .macOS(.v14),
+        .watchOS(.v8),
+        .tvOS(.v15),
+        .visionOS(.v1),
+        .macCatalyst(.v15),
+    ],
     products: [
-        // Products define the executables and libraries a package produces, making them visible to other packages.
         .library(
-            name: "swift-cardano-token-registry",
-            targets: ["swift-cardano-token-registry"]
-        ),
+            name: "SwiftCardanoTokenRegistry",
+            targets: ["SwiftCardanoTokenRegistry"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "4.5.0"),
+        .package(url: "https://github.com/Kingpin-Apps/swift-cbor-codable.git", from: "0.3.2"),
+        .package(url: "https://github.com/Kingpin-Apps/swift-cardano-core.git", from: "0.4.5"),
+        .package(url: "https://github.com/Kingpin-Apps/swift-nacl.git", .upToNextMinor(from: "1.0.1")),
     ],
     targets: [
-        // Targets are the basic building blocks of a package, defining a module or a test suite.
-        // Targets can depend on other targets in this package and products from dependencies.
         .target(
-            name: "swift-cardano-token-registry"
-        ),
+            name: "SwiftCardanoTokenRegistry",
+            dependencies: [
+                .product(name: "CBORCodable", package: "swift-cbor-codable"),
+                .product(name: "SwiftCardanoCore", package: "swift-cardano-core"),
+                .product(name: "SwiftNaCl", package: "swift-nacl"),
+                .product(
+                    name: "Crypto",
+                    package: "swift-crypto",
+                    condition: .when(platforms: [.linux])
+                ),
+            ]),
         .testTarget(
-            name: "swift-cardano-token-registryTests",
-            dependencies: ["swift-cardano-token-registry"]
+            name: "SwiftCardanoTokenRegistryTests",
+            dependencies: ["SwiftCardanoTokenRegistry"]
         ),
-    ],
-    swiftLanguageModes: [.v6]
+    ]
 )
