@@ -118,12 +118,16 @@ struct CreateCommand: AsyncParsableCommand {
         _ value: P,
         into existing: Attested<P>?
     ) -> Attested<P> {
-        if var current = existing {
-            current.value = value
-            current.signatures = []  // value changed → invalidate any prior attestations
-            return current
+        guard var current = existing else {
+            return Attested(value: value)
         }
-        return Attested(value: value)
+        if current.value == value {
+            return current   // idempotent edit; don't churn sequence/signatures
+        }
+        current.value = value
+        current.sequenceNumber = SequenceNumber(current.sequenceNumber.value + 1)
+        current.signatures = []  // value changed → invalidate any prior attestations
+        return current
     }
 
     private func attestFields(

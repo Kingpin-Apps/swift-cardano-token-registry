@@ -133,4 +133,39 @@ struct CreateCommandTests {
         #expect(after.name?.value.value == "ChangedName")
         #expect(after.name?.signatures.count == 0)
     }
+
+    @Test func valueChangeAutoBumpsSequenceNumber() async throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        var initCmd = try CreateCommand.parse(
+            [aliceSubject, "--init", "--directory", dir.path]
+        )
+        try await initCmd.run()
+
+        var setName = try CreateCommand.parse(
+            [aliceSubject, "--name", "First", "--directory", dir.path]
+        )
+        try await setName.run()
+
+        let draftURL = dir.appendingPathComponent("\(aliceSubject).json.draft")
+        let first = try RegistryFile.load(from: draftURL)
+        #expect(first.name?.sequenceNumber == SequenceNumber(0))
+
+        var changeName = try CreateCommand.parse(
+            [aliceSubject, "--name", "Second", "--directory", dir.path]
+        )
+        try await changeName.run()
+
+        let second = try RegistryFile.load(from: draftURL)
+        #expect(second.name?.sequenceNumber == SequenceNumber(1))
+
+        // Idempotent edit (same value) must NOT bump again.
+        var sameName = try CreateCommand.parse(
+            [aliceSubject, "--name", "Second", "--directory", dir.path]
+        )
+        try await sameName.run()
+        let third = try RegistryFile.load(from: draftURL)
+        #expect(third.name?.sequenceNumber == SequenceNumber(1))
+    }
 }
