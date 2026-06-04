@@ -112,13 +112,16 @@ extension GoguenRegistryEntry {
             issues.append(.attestationFailed(field: fieldName, signatureIndex: -1))
             return
         }
+        var verified: [AttestationSignature] = []
         for (idx, sig) in attested.signatures.enumerated() {
-            if !sig.verify(against: hashes) {
+            if sig.verify(against: hashes) {
+                verified.append(sig)
+            } else {
                 issues.append(.attestationFailed(field: fieldName, signatureIndex: idx))
             }
         }
         if let policy = policy {
-            let satisfied = (try? policy.evaluate(against: attested.signatures)) ?? false
+            let satisfied = (try? policy.evaluate(against: verified)) ?? false
             if !satisfied {
                 issues.append(.policyEvaluationFailed(field: fieldName))
             }

@@ -8,6 +8,13 @@ extension WellKnown.Policy {
     /// always pass — the registry creator has no transaction-level validity interval,
     /// so it can't verify those bounds, and a previously-valid entry may become
     /// invalid later in time once the chain reaches the locked slot.
+    ///
+    /// - Warning: This function only checks that the public-key hashes in
+    ///   `signatures` satisfy the script — it does **not** verify the
+    ///   signatures themselves. Callers must verify each signature with
+    ///   ``AttestationSignature/verify(against:)`` first and pass in only the
+    ///   verified subset, otherwise an attacker can satisfy the policy with
+    ///   forged signatures whose pubkeys match authorised hashes.
     public func evaluate(against signatures: [AttestationSignature]) throws -> Bool {
         var witnessed: Set<Data> = []
         for sig in signatures {
