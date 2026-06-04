@@ -30,6 +30,7 @@ let package = Package(
         .package(url: "https://github.com/Kingpin-Apps/swift-cbor-codable.git", from: "0.3.2"),
         .package(url: "https://github.com/Kingpin-Apps/swift-cardano-core.git", from: "0.4.5"),
         .package(url: "https://github.com/Kingpin-Apps/swift-nacl.git", .upToNextMinor(from: "1.0.1")),
+        .package(url: "https://github.com/mgacy/swift-version-file-plugin", from: "0.2.1"),
     ],
     targets: [
         .target(
