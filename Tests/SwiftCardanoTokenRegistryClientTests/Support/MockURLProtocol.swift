@@ -1,8 +1,10 @@
 import Foundation
 
-/// URLProtocol-based stub for `URLSession` testing. Register one per URL with
-/// `MockURLProtocol.responses[url] = .ok(body)` etc. before issuing requests
-/// through a session whose configuration registers this protocol.
+/// URLProtocol-based stub for `URLSession` testing. Register responses with
+/// `MockURLProtocol.setResponse(.ok(body), for: url)` before issuing requests
+/// through a session whose configuration registers this protocol. All static
+/// state is funnelled through the internal `NSLock` so callers don't have to
+/// rely on the test suite being `.serialized`.
 final class MockURLProtocol: URLProtocol, @unchecked Sendable {
 
     enum Response {
@@ -11,9 +13,19 @@ final class MockURLProtocol: URLProtocol, @unchecked Sendable {
         case error(any Error)
     }
 
-    nonisolated(unsafe) static var responses: [URL: Response] = [:]
-    nonisolated(unsafe) static var capturedRequests: [URLRequest] = []
+    nonisolated(unsafe) private static var responses: [URL: Response] = [:]
+    nonisolated(unsafe) private static var capturedRequests: [URLRequest] = []
     private static let lock = NSLock()
+
+    static func setResponse(_ response: Response, for url: URL) {
+        lock.lock(); defer { lock.unlock() }
+        responses[url] = response
+    }
+
+    static func captured() -> [URLRequest] {
+        lock.lock(); defer { lock.unlock() }
+        return capturedRequests
+    }
 
     static func reset() {
         lock.lock(); defer { lock.unlock() }

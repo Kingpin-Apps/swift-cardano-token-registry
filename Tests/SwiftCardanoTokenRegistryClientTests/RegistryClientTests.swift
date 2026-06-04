@@ -16,7 +16,7 @@ struct RegistryClientTests {
         let url = Endpoint.mainnet
             .appendingPathComponent("metadata")
             .appendingPathComponent(subject.value)
-        MockURLProtocol.responses[url] = .ok(Data(Fixtures.aliceEntryJSON.utf8))
+        MockURLProtocol.setResponse(.ok(Data(Fixtures.aliceEntryJSON.utf8)), for: url)
 
         let entry = try await client().fetchEntry(subject: subject)
         #expect(entry?.subject == subject)
@@ -29,7 +29,7 @@ struct RegistryClientTests {
         let url = Endpoint.mainnet
             .appendingPathComponent("metadata")
             .appendingPathComponent(subject.value)
-        MockURLProtocol.responses[url] = .ok(Data())
+        MockURLProtocol.setResponse(.ok(Data()), for: url)
 
         let entry = try await client().fetchEntry(subject: subject)
         #expect(entry == nil)
@@ -41,7 +41,7 @@ struct RegistryClientTests {
         let url = Endpoint.mainnet
             .appendingPathComponent("metadata")
             .appendingPathComponent(subject.value)
-        MockURLProtocol.responses[url] = .status(404, Data())
+        MockURLProtocol.setResponse(.status(404, Data()), for: url)
 
         await #expect(throws: ClientError.notFound(subject: subject.value)) {
             _ = try await self.client().fetchEntry(subject: subject)
@@ -54,7 +54,7 @@ struct RegistryClientTests {
         let url = Endpoint.mainnet
             .appendingPathComponent("metadata")
             .appendingPathComponent(subject.value)
-        MockURLProtocol.responses[url] = .status(500, Data())
+        MockURLProtocol.setResponse(.status(500, Data()), for: url)
 
         await #expect(throws: ClientError.self) {
             _ = try await self.client().fetchEntry(subject: subject)
@@ -67,7 +67,7 @@ struct RegistryClientTests {
         let url = Endpoint.mainnet
             .appendingPathComponent("metadata")
             .appendingPathComponent(subject.value)
-        MockURLProtocol.responses[url] = .ok(Data("not json".utf8))
+        MockURLProtocol.setResponse(.ok(Data("not json".utf8)), for: url)
 
         await #expect(throws: ClientError.self) {
             _ = try await self.client().fetchEntry(subject: subject)
@@ -85,7 +85,7 @@ struct RegistryClientTests {
         let body = #"""
         { "value": "ADA Coin", "sequenceNumber": 3, "signatures": [] }
         """#
-        MockURLProtocol.responses[url] = .ok(Data(body.utf8))
+        MockURLProtocol.setResponse(.ok(Data(body.utf8)), for: url)
 
         let name: Attested<WellKnown.Name>? = try await client().fetchProperty(
             WellKnown.Name.self, for: subject)
@@ -101,8 +101,8 @@ struct RegistryClientTests {
             .appendingPathComponent(subject.value)
             .appendingPathComponent("properties")
             .appendingPathComponent("ticker")
-        MockURLProtocol.responses[url] = .ok(Data(
-            #"{"value":"ADA","sequenceNumber":0,"signatures":[]}"#.utf8))
+        MockURLProtocol.setResponse(.ok(Data(
+            #"{"value":"ADA","sequenceNumber":0,"signatures":[]}"#.utf8)), for: url)
 
         let ticker: Attested<WellKnown.Ticker>? = try await client().fetchProperty(
             WellKnown.Ticker.self, for: subject)
@@ -119,7 +119,7 @@ struct RegistryClientTests {
             \#(Fixtures.aliceEntryJSON)
         ] }
         """#
-        MockURLProtocol.responses[url] = .ok(Data(responseBody.utf8))
+        MockURLProtocol.setResponse(.ok(Data(responseBody.utf8)), for: url)
 
         let entries = try await client().batchQuery(
             subjects: [Fixtures.aliceSubject],
@@ -129,7 +129,7 @@ struct RegistryClientTests {
         #expect(entries[0].name?.value.value == "ギル")
 
         // Verify it was a POST with JSON content-type.
-        let captured = MockURLProtocol.capturedRequests.first
+        let captured = MockURLProtocol.captured().first
         #expect(captured?.httpMethod == "POST")
         #expect(captured?.value(forHTTPHeaderField: "Content-Type") == "application/json")
     }
@@ -139,7 +139,7 @@ struct RegistryClientTests {
         let url = Endpoint.mainnet
             .appendingPathComponent("metadata")
             .appendingPathComponent("query")
-        MockURLProtocol.responses[url] = .ok(Data())
+        MockURLProtocol.setResponse(.ok(Data()), for: url)
 
         let entries = try await client().batchQuery(subjects: [Fixtures.aliceSubject])
         #expect(entries.isEmpty)
@@ -152,12 +152,12 @@ struct RegistryClientTests {
         let expectedURL = custom
             .appendingPathComponent("metadata")
             .appendingPathComponent(subject.value)
-        MockURLProtocol.responses[expectedURL] = .ok(Data(Fixtures.aliceEntryJSON.utf8))
+        MockURLProtocol.setResponse(.ok(Data(Fixtures.aliceEntryJSON.utf8)), for: expectedURL)
 
         let entry = try await client(baseURL: custom).fetchEntry(subject: subject)
         #expect(entry?.subject == subject)
 
-        let captured = MockURLProtocol.capturedRequests.first
+        let captured = MockURLProtocol.captured().first
         #expect(captured?.url?.host == "custom.example.com")
     }
 }
