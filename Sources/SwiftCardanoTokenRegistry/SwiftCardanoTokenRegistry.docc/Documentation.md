@@ -78,7 +78,7 @@ iOS 16+ · macOS 14+ · watchOS 8+ · tvOS 15+ · visionOS 1+ · macCatalyst 15+
 - ``WellKnown/Decimals``
 - ``WellKnown/Policy``
 
-### Attestation
+### Signing & verification
 
 - <doc:Attestation>
 - ``Attested``
@@ -91,7 +91,7 @@ iOS 16+ · macOS 14+ · watchOS 8+ · tvOS 15+ · visionOS 1+ · macCatalyst 15+
 - <doc:CreatingEntries>
 - ``GoguenRegistryEntry``
 
-### Validation
+### Validation & updates
 
 - <doc:Validation>
 - ``EntryValidationOptions``

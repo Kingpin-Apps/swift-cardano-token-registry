@@ -4,7 +4,7 @@ A read-only client for the Cardano Foundation's metadata-server HTTP API.
 
 ## Overview
 
-`SwiftCardanoTokenRegistryClient` wraps the four read endpoints exposed by the upstream `metadata-server` (the service backing `tokens.cardano.org` and its testnet counterparts) and returns the same ``SwiftCardanoTokenRegistry/GoguenRegistryEntry`` and ``SwiftCardanoTokenRegistry/Attested`` types your code already uses to build entries — so a fetched entry can flow straight into ``SwiftCardanoTokenRegistry/GoguenRegistryEntry/validate(options:)``, attestation verification, or persistence with ``SwiftCardanoTokenRegistry/RegistryFile``.
+`SwiftCardanoTokenRegistryClient` wraps the four read endpoints exposed by the upstream `metadata-server` (the service backing `tokens.cardano.org` and its testnet counterparts) and returns the same `GoguenRegistryEntry` and `Attested` types from `SwiftCardanoTokenRegistry` your code already uses to build entries — so a fetched entry can flow straight into `validate(options:)`, attestation verification, or persistence with `RegistryFile`.
 
 The client is intentionally read-only: the Cardano Token Registry doesn't accept HTTP submissions. New entries are published via pull request to [cardano-foundation/cardano-token-registry](https://github.com/cardano-foundation/cardano-token-registry).
 

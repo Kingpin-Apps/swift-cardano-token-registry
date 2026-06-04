@@ -33,7 +33,7 @@ token-metadata query $SUBJECT --endpoint https://my-registry.example.com
 stdout receives the canonical JSON shape of the entry (sorted keys, no escaped slashes). stderr receives a validation summary:
 
 - `Validation: ✓ all attestations + policy match`, or
-- `Validation: N issue(s)` followed by a bullet for each ``ValidationIssue/description``.
+- `Validation: N issue(s)` followed by a bullet for each issue description (see `ValidationIssue` in `SwiftCardanoTokenRegistry`).
 
 Pipe stdout to a file or `jq` to consume just the entry; the validation noise stays on stderr.
 

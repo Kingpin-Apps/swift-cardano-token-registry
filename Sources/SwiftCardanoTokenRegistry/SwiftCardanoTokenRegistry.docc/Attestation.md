@@ -19,7 +19,7 @@ That's what makes a signature attest to a *specific subject's specific property 
 
 ### Signing flow
 
-Both ``SwiftCardanoCore/PaymentSigningKey`` (regular Shelley Ed25519, 32-byte seed) and ``SwiftCardanoCore/PaymentExtendedSigningKey`` (BIP32-Ed25519, 128-byte payload) are supported. ``Attested`` exposes a `sign(subject:with:)` extension for each:
+Both `PaymentSigningKey` (regular Shelley Ed25519, 32-byte seed) and `PaymentExtendedSigningKey` (BIP32-Ed25519, 128-byte payload) — both from `SwiftCardanoCore` — are supported. ``Attested`` exposes a `sign(subject:with:)` extension for each:
 
 ```swift
 var attested = Attested(value: try WellKnown.Name("ADA"))
