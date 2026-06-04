@@ -13,7 +13,7 @@ final class MockURLProtocol: URLProtocol, @unchecked Sendable {
 
     nonisolated(unsafe) static var responses: [URL: Response] = [:]
     nonisolated(unsafe) static var capturedRequests: [URLRequest] = []
-    nonisolated(unsafe) private static let lock = NSLock()
+    private static let lock = NSLock()
 
     static func reset() {
         lock.lock(); defer { lock.unlock() }
