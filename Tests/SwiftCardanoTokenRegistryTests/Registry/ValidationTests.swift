@@ -48,7 +48,7 @@ struct ValidateEntryTests {
 
     @Test func flagsSubjectNotMatchingPolicyHash() throws {
         let entry = GoguenRegistryEntry(
-            subject: Subject("0000000000000000000000000000000000000000000000000000000000000000"),
+            subject: try Subject("0000000000000000000000000000000000000000000000000000000000000000"),
             policy: try WellKnown.Policy(hex: Fixtures.alicePolicyHex)
         )
         let issues = entry.validate()
@@ -83,7 +83,7 @@ struct ValidateUpdateTests {
     @Test func rejectsSubjectChange() throws {
         let old = try Fixtures.aliceEntry(signed: true)
         var new = old
-        new.subject = Subject("0000000000000000000000000000000000000000000000000000000000000000")
+        new.subject = try Subject("0000000000000000000000000000000000000000000000000000000000000000")
         let issues = validateUpdate(old: old, new: new)
         #expect(issues.contains(where: {
             if case .subjectMismatch = $0 { return true } else { return false }

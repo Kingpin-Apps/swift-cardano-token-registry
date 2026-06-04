@@ -15,7 +15,7 @@ Registry entries are stored as JSON files named after their subject. The upstrea
 
 ```swift
 let directory = URL(fileURLWithPath: ".")
-let subject = Subject("19309eb9...")
+let subject = try Subject("19309eb9c066253cede617dc635223ace320ae0bbdd5bd1968439cd0")
 
 let canonicalURL = RegistryFile.canonicalURL(for: subject, in: directory)
 // .../19309eb9....json

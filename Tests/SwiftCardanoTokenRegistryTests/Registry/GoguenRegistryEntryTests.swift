@@ -36,9 +36,10 @@ struct GoguenRegistryEntryTests {
     }
 
     @Test func decodeAcceptsAbsentFields() throws {
-        let data = "{\"subject\":\"abc\"}".data(using: .utf8)!
+        let hex = "19309eb9c066253cede617dc635223ace320ae0bbdd5bd1968439cd0"
+        let data = "{\"subject\":\"\(hex)\"}".data(using: .utf8)!
         let decoded = try JSONDecoder().decode(GoguenRegistryEntry.self, from: data)
-        #expect(decoded.subject == Subject("abc"))
+        #expect(decoded.subject == (try Subject(hex)))
         #expect(decoded.name == nil)
     }
 

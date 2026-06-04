@@ -50,7 +50,7 @@ struct CreateCommandTests {
         let draftURL = dir.appendingPathComponent("\(aliceSubject).json.draft")
         #expect(FileManager.default.fileExists(atPath: draftURL.path))
         let loaded = try RegistryFile.load(from: draftURL)
-        #expect(loaded.subject == Subject(aliceSubject))
+        #expect(loaded.subject == (try Subject(aliceSubject)))
         #expect(loaded.name == nil)
     }
 

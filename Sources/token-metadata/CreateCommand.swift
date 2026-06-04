@@ -58,7 +58,7 @@ struct CreateCommand: AsyncParsableCommand {
     var directory: String?
 
     mutating func run() async throws {
-        let subjectValue = Subject(subject)
+        let subjectValue = try Subject(subject)
         let dir = URL(fileURLWithPath: directory ?? FileManager.default.currentDirectoryPath)
         let draftURL = RegistryFile.draftURL(for: subjectValue, in: dir)
 

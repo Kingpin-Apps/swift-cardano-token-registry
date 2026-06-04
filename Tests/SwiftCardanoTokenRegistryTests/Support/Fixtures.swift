@@ -11,7 +11,7 @@ enum Fixtures {
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAAAXRSTLMAQObYZgAAAApJREFUCJljYAAAAAIAAeIhvDMAAAAASUVORK5CYII="
 
     // Alice: 28-byte subject = policyId (empty asset name); extended (BIP32) signing key.
-    static let aliceSubject = Subject("19309eb9c066253cede617dc635223ace320ae0bbdd5bd1968439cd0")
+    static let aliceSubject = try! Subject("19309eb9c066253cede617dc635223ace320ae0bbdd5bd1968439cd0")
     static let alicePolicyHex =
         "82008201818200581c2b0c33e73d2a70733edc971d19e2cafbada1692db2d35e7dc9453df2"
     static let aliceExtPayloadHex =
@@ -21,7 +21,7 @@ enum Fixtures {
         "0c0250ec21e3c9c85c1d21fbf209a1b6610d3fa059b9ef48a68781e2d168b1ce"
 
     // Carole: regular Shelley Ed25519 signing key (32-byte raw seed).
-    static let caroleSubject = Subject("b78a3dd6ce08fc78cdff0aa8637a3e2a4527b91721180fd6728ae9d3")
+    static let caroleSubject = try! Subject("b78a3dd6ce08fc78cdff0aa8637a3e2a4527b91721180fd6728ae9d3")
     static let caroleSeedHex =
         "a27a677bba62a1ab1934084fc6d820d59229a29a1d92401fd96a26ee6c072dd7"
 

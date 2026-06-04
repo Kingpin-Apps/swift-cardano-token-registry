@@ -15,7 +15,7 @@ import SwiftCardanoTokenRegistry
 import SwiftCardanoTokenRegistryClient
 
 let client = RegistryClient()  // defaults to Endpoint.mainnet
-let subject = Subject("19309eb9c066253cede617dc635223ace320ae0bbdd5bd1968439cd0")
+let subject = try Subject("19309eb9c066253cede617dc635223ace320ae0bbdd5bd1968439cd0")
 
 if let entry = try await client.fetchEntry(subject: subject) {
     print("Name:", entry.name?.value.value ?? "—")

@@ -28,7 +28,7 @@ struct KeyLoaderTests {
 
         let signer = try KeyLoader.loadSigner(at: file.path)
         var attested = Attested(value: try WellKnown.Name("Foo"))
-        try signer.signName(&attested, Subject("abc"))
+        try signer.signName(&attested, Subject(unchecked: "abc"))
         #expect(attested.signatures.count == 1)
         #expect(attested.signatures[0].publicKey.count == 32)
         #expect(attested.signatures[0].signature.count == 64)
@@ -48,7 +48,7 @@ struct KeyLoaderTests {
 
         let signer = try KeyLoader.loadSigner(at: file.path)
         var attested = Attested(value: try WellKnown.Description("Hello"))
-        try signer.signDescription(&attested, Subject("abc"))
+        try signer.signDescription(&attested, Subject(unchecked: "abc"))
         #expect(attested.signatures.count == 1)
     }
 

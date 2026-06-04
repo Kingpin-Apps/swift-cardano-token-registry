@@ -22,7 +22,7 @@ struct QueryCommand: AsyncParsableCommand {
         let baseURL = try resolveEndpoint(endpoint)
         let client = RegistryClient(baseURL: baseURL)
 
-        let subjectValue = Subject(subject)
+        let subjectValue = try Subject(subject)
         guard let entry = try await client.fetchEntry(subject: subjectValue) else {
             FileHandle.standardError.write(Data("No entry on \(baseURL.host ?? "registry") for \(subject)\n".utf8))
             throw ExitCode.failure

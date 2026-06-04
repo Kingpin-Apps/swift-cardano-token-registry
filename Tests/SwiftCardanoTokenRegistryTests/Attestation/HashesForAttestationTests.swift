@@ -24,7 +24,7 @@ struct HashesForAttestationTests {
     }
 
     @Test func makeProducesExpectedComponents() throws {
-        let subject = Subject("foo")
+        let subject = Subject(unchecked: "foo")
         let name = try WellKnown.Name("bar")
         let seq = SequenceNumber(7)
 

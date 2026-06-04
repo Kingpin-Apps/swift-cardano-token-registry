@@ -37,7 +37,7 @@ struct AttestedTests {
     }
 
     @Test func hashesForSubjectMatchesDirectComposition() throws {
-        let subject = Subject("foo")
+        let subject = Subject(unchecked: "foo")
         let a = Attested(value: try WellKnown.Name("bar"), sequenceNumber: 9)
         let viaAttested = try a.hashes(subject: subject)
         let viaDirect = try HashesForAttestation.make(

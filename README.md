@@ -42,7 +42,7 @@ cp .build/release/token-metadata ~/.local/bin/
 import SwiftCardanoTokenRegistry
 import SwiftCardanoCore
 
-let subject = Subject("19309eb9c066253cede617dc635223ace320ae0bbdd5bd1968439cd0")
+let subject = try Subject("19309eb9c066253cede617dc635223ace320ae0bbdd5bd1968439cd0")
 let policyHex = "82008201818200581c2b0c33e73d2a70733edc971d19e2cafbada1692db2d35e7dc9453df2"
 
 var entry = GoguenRegistryEntry(

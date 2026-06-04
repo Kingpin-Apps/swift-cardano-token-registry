@@ -11,7 +11,7 @@ A ``GoguenRegistryEntry`` is the Codable shape that the Cardano Token Registry e
 The minimum a finalised entry needs is a subject, a name, a description, and (to anchor attestations) a policy. Optional fields — ticker, URL, logo, decimals — are added on demand.
 
 ```swift
-let subject = Subject("19309eb9c066253cede617dc635223ace320ae0bbdd5bd1968439cd0")
+let subject = try Subject("19309eb9c066253cede617dc635223ace320ae0bbdd5bd1968439cd0")
 var entry = GoguenRegistryEntry(subject: subject)
 ```
 

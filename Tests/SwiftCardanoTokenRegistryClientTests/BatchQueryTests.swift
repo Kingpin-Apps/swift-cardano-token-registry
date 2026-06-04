@@ -8,7 +8,7 @@ struct BatchQueryTests {
 
     @Test func requestInitFromSubjects() {
         let req = BatchQueryRequest(
-            subjects: [Subject("a"), Subject("b")],
+            subjects: [Subject(unchecked: "a"), Subject(unchecked: "b")],
             properties: ["name", "ticker"]
         )
         #expect(req.subjects == ["a", "b"])
