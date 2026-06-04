@@ -20,8 +20,12 @@ let package = Package(
         .library(
             name: "SwiftCardanoTokenRegistryClient",
             targets: ["SwiftCardanoTokenRegistryClient"]),
+        .executable(
+            name: "token-metadata-creator",
+            targets: ["token-metadata-creator"]),
     ],
     dependencies: [
+        .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.6.2"),
         .package(url: "https://github.com/apple/swift-crypto.git", from: "4.5.0"),
         .package(url: "https://github.com/Kingpin-Apps/swift-cbor-codable.git", from: "0.3.2"),
         .package(url: "https://github.com/Kingpin-Apps/swift-cardano-core.git", from: "0.4.5"),
@@ -43,6 +47,14 @@ let package = Package(
         .target(
             name: "SwiftCardanoTokenRegistryClient",
             dependencies: ["SwiftCardanoTokenRegistry"]),
+        .executableTarget(
+            name: "token-metadata-creator",
+            dependencies: [
+                "SwiftCardanoTokenRegistry",
+                "SwiftCardanoTokenRegistryClient",
+                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+                .product(name: "SwiftCardanoCore", package: "swift-cardano-core"),
+            ]),
         .testTarget(
             name: "SwiftCardanoTokenRegistryTests",
             dependencies: ["SwiftCardanoTokenRegistry"]
@@ -50,6 +62,10 @@ let package = Package(
         .testTarget(
             name: "SwiftCardanoTokenRegistryClientTests",
             dependencies: ["SwiftCardanoTokenRegistryClient"]
+        ),
+        .testTarget(
+            name: "token-metadata-creatorTests",
+            dependencies: ["token-metadata-creator"]
         ),
     ]
 )

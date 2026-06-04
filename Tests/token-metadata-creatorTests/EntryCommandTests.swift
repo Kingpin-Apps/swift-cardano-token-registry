@@ -1,0 +1,136 @@
+import Testing
+import Foundation
+import ArgumentParser
+@testable import token_metadata_creator
+import SwiftCardanoTokenRegistry
+
+@Suite("EntryCommand")
+struct EntryCommandTests {
+
+    private let aliceSubject = "19309eb9c066253cede617dc635223ace320ae0bbdd5bd1968439cd0"
+    private let alicePolicyHex =
+        "82008201818200581c2b0c33e73d2a70733edc971d19e2cafbada1692db2d35e7dc9453df2"
+    private let aliceSkeyJSON = #"""
+    {
+      "type": "PaymentExtendedSigningKeyShelley_ed25519_bip32",
+      "description": "Payment Signing Key",
+      "cborHex": "5880807e4f00c6d7853c2c4e2da41d6047d1dded1ff4589ddcc8a6aadf71b13e6547ce73ced74b75236b3d9e143bb65104833ad3038b7739c82c4301d9ceb31ff7cdccce8b6a024f4c1d86bd44ed329885de5a6c8b73f45a407b66e030c13909f49a0c0250ec21e3c9c85c1d21fbf209a1b6610d3fa059b9ef48a68781e2d168b1ce"
+    }
+    """#
+
+    private func tempDir() throws -> URL {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("tmc-entry-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    @Test func parsesBasicArgs() throws {
+        let cmd = try EntryCommand.parse(["abc", "--name", "Foo", "--init"])
+        #expect(cmd.subject == "abc")
+        #expect(cmd.name == "Foo")
+        #expect(cmd.`init` == true)
+        #expect(cmd.finalize == false)
+    }
+
+    @Test func parsesShortAttestationFlags() throws {
+        let cmd = try EntryCommand.parse(["abc", "-N", "-T"])
+        #expect(cmd.attestName == true)
+        #expect(cmd.attestTicker == true)
+        #expect(cmd.attestUrl == false)
+    }
+
+    @Test func initCreatesDraftFile() async throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        var cmd = try EntryCommand.parse([aliceSubject, "--init", "--directory", dir.path])
+        try await cmd.run()
+
+        let draftURL = dir.appendingPathComponent("\(aliceSubject).json.draft")
+        #expect(FileManager.default.fileExists(atPath: draftURL.path))
+        let loaded = try RegistryFile.load(from: draftURL)
+        #expect(loaded.subject == Subject(aliceSubject))
+        #expect(loaded.name == nil)
+    }
+
+    @Test func fullCreateSignFinalize() async throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let skeyURL = dir.appendingPathComponent("alice.skey")
+        try Data(aliceSkeyJSON.utf8).write(to: skeyURL)
+
+        var initCmd = try EntryCommand.parse(
+            [aliceSubject, "--init", "--directory", dir.path]
+        )
+        try await initCmd.run()
+
+        var fieldsCmd = try EntryCommand.parse([
+            aliceSubject,
+            "--name", "ギル",
+            "--description", "Final Fantasy currency.",
+            "--policy", alicePolicyHex,
+            "--directory", dir.path
+        ])
+        try await fieldsCmd.run()
+
+        var attestCmd = try EntryCommand.parse([
+            aliceSubject,
+            "--attest", skeyURL.path,
+            "--directory", dir.path
+        ])
+        try await attestCmd.run()
+
+        var finalCmd = try EntryCommand.parse([
+            aliceSubject,
+            "--finalize",
+            "--directory", dir.path
+        ])
+        try await finalCmd.run()
+
+        let finalURL = dir.appendingPathComponent("\(aliceSubject).json")
+        let entry = try RegistryFile.load(from: finalURL)
+        #expect(entry.name?.value.value == "ギル")
+        #expect(entry.description?.value.value == "Final Fantasy currency.")
+        #expect(entry.name?.signatures.count == 1)
+        #expect(entry.description?.signatures.count == 1)
+        #expect(entry.validate(options: .finalize) == [])
+    }
+
+    @Test func valueChangeInvalidatesExistingSignatures() async throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let skeyURL = dir.appendingPathComponent("alice.skey")
+        try Data(aliceSkeyJSON.utf8).write(to: skeyURL)
+
+        var initCmd = try EntryCommand.parse(
+            [aliceSubject, "--init", "--directory", dir.path]
+        )
+        try await initCmd.run()
+
+        var setName = try EntryCommand.parse(
+            [aliceSubject, "--name", "Original", "--directory", dir.path]
+        )
+        try await setName.run()
+
+        var attest = try EntryCommand.parse(
+            [aliceSubject, "--attest", skeyURL.path, "--directory", dir.path]
+        )
+        try await attest.run()
+
+        let draftURL = dir.appendingPathComponent("\(aliceSubject).json.draft")
+        let signed = try RegistryFile.load(from: draftURL)
+        #expect(signed.name?.signatures.count == 1)
+
+        var changeName = try EntryCommand.parse(
+            [aliceSubject, "--name", "ChangedName", "--directory", dir.path]
+        )
+        try await changeName.run()
+
+        let after = try RegistryFile.load(from: draftURL)
+        #expect(after.name?.value.value == "ChangedName")
+        #expect(after.name?.signatures.count == 0)
+    }
+}
