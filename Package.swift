@@ -17,6 +17,9 @@ let package = Package(
         .library(
             name: "SwiftCardanoTokenRegistry",
             targets: ["SwiftCardanoTokenRegistry"]),
+        .library(
+            name: "SwiftCardanoTokenRegistryClient",
+            targets: ["SwiftCardanoTokenRegistryClient"]),
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-crypto.git", from: "4.5.0"),
@@ -37,9 +40,16 @@ let package = Package(
                     condition: .when(platforms: [.linux])
                 ),
             ]),
+        .target(
+            name: "SwiftCardanoTokenRegistryClient",
+            dependencies: ["SwiftCardanoTokenRegistry"]),
         .testTarget(
             name: "SwiftCardanoTokenRegistryTests",
             dependencies: ["SwiftCardanoTokenRegistry"]
+        ),
+        .testTarget(
+            name: "SwiftCardanoTokenRegistryClientTests",
+            dependencies: ["SwiftCardanoTokenRegistryClient"]
         ),
     ]
 )
