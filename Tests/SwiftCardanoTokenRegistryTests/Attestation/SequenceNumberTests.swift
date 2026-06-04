@@ -39,4 +39,11 @@ struct SequenceNumberTests {
         let decoded = try JSONDecoder().decode(SequenceNumber.self, from: data)
         #expect(decoded == SequenceNumber(42))
     }
+
+    @Test func decodingNegativeIntThrows() {
+        let data = "-1".data(using: .utf8)!
+        #expect(throws: TokenRegistryError.self) {
+            _ = try JSONDecoder().decode(SequenceNumber.self, from: data)
+        }
+    }
 }

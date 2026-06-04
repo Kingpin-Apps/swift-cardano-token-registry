@@ -4,12 +4,16 @@ import SwiftCardanoCore
 public struct SequenceNumber: Hashable, Sendable, Codable, ExpressibleByIntegerLiteral {
     public let value: Int
 
+    /// - Precondition: `value >= 0`. The wire format is a CBOR unsigned int, so
+    ///   any negative value would trap when hashing. Use the `Decodable` path
+    ///   to safely consume untrusted input.
     public init(_ value: Int) {
+        precondition(value >= 0, "SequenceNumber must be >= 0, got \(value)")
         self.value = value
     }
 
     public init(integerLiteral value: Int) {
-        self.value = value
+        self.init(value)
     }
 
     public func cborHash() throws -> Data {
@@ -18,7 +22,12 @@ public struct SequenceNumber: Hashable, Sendable, Codable, ExpressibleByIntegerL
     }
 
     public init(from decoder: Decoder) throws {
-        self.value = try decoder.singleValueContainer().decode(Int.self)
+        let raw = try decoder.singleValueContainer().decode(Int.self)
+        guard raw >= 0 else {
+            throw TokenRegistryError.decoding(
+                "sequenceNumber must be >= 0, got \(raw)")
+        }
+        self.value = raw
     }
 
     public func encode(to encoder: Encoder) throws {
