@@ -21,8 +21,8 @@ let package = Package(
             name: "SwiftCardanoTokenRegistryClient",
             targets: ["SwiftCardanoTokenRegistryClient"]),
         .executable(
-            name: "token-metadata-creator",
-            targets: ["token-metadata-creator"]),
+            name: "token-metadata",
+            targets: ["token-metadata"]),
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.6.2"),
@@ -48,7 +48,7 @@ let package = Package(
             name: "SwiftCardanoTokenRegistryClient",
             dependencies: ["SwiftCardanoTokenRegistry"]),
         .executableTarget(
-            name: "token-metadata-creator",
+            name: "token-metadata",
             dependencies: [
                 "SwiftCardanoTokenRegistry",
                 "SwiftCardanoTokenRegistryClient",
@@ -64,8 +64,8 @@ let package = Package(
             dependencies: ["SwiftCardanoTokenRegistryClient"]
         ),
         .testTarget(
-            name: "token-metadata-creatorTests",
-            dependencies: ["token-metadata-creator"]
+            name: "token-metadataTests",
+            dependencies: ["token-metadata"]
         ),
     ]
 )

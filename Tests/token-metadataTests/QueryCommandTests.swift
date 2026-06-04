@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import ArgumentParser
-@testable import token_metadata_creator
+@testable import token_metadata
 
 @Suite("QueryCommand")
 struct QueryCommandTests {

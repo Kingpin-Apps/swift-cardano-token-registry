@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import token_metadata_creator
+@testable import token_metadata
 import SwiftCardanoTokenRegistry
 import SwiftCardanoCore
 

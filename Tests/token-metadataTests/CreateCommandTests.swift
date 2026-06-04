@@ -1,11 +1,11 @@
 import Testing
 import Foundation
 import ArgumentParser
-@testable import token_metadata_creator
+@testable import token_metadata
 import SwiftCardanoTokenRegistry
 
-@Suite("EntryCommand")
-struct EntryCommandTests {
+@Suite("CreateCommand")
+struct CreateCommandTests {
 
     private let aliceSubject = "19309eb9c066253cede617dc635223ace320ae0bbdd5bd1968439cd0"
     private let alicePolicyHex =
@@ -26,7 +26,7 @@ struct EntryCommandTests {
     }
 
     @Test func parsesBasicArgs() throws {
-        let cmd = try EntryCommand.parse(["abc", "--name", "Foo", "--init"])
+        let cmd = try CreateCommand.parse(["abc", "--name", "Foo", "--init"])
         #expect(cmd.subject == "abc")
         #expect(cmd.name == "Foo")
         #expect(cmd.`init` == true)
@@ -34,7 +34,7 @@ struct EntryCommandTests {
     }
 
     @Test func parsesShortAttestationFlags() throws {
-        let cmd = try EntryCommand.parse(["abc", "-N", "-T"])
+        let cmd = try CreateCommand.parse(["abc", "-N", "-T"])
         #expect(cmd.attestName == true)
         #expect(cmd.attestTicker == true)
         #expect(cmd.attestUrl == false)
@@ -44,7 +44,7 @@ struct EntryCommandTests {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        var cmd = try EntryCommand.parse([aliceSubject, "--init", "--directory", dir.path])
+        var cmd = try CreateCommand.parse([aliceSubject, "--init", "--directory", dir.path])
         try await cmd.run()
 
         let draftURL = dir.appendingPathComponent("\(aliceSubject).json.draft")
@@ -61,12 +61,12 @@ struct EntryCommandTests {
         let skeyURL = dir.appendingPathComponent("alice.skey")
         try Data(aliceSkeyJSON.utf8).write(to: skeyURL)
 
-        var initCmd = try EntryCommand.parse(
+        var initCmd = try CreateCommand.parse(
             [aliceSubject, "--init", "--directory", dir.path]
         )
         try await initCmd.run()
 
-        var fieldsCmd = try EntryCommand.parse([
+        var fieldsCmd = try CreateCommand.parse([
             aliceSubject,
             "--name", "ギル",
             "--description", "Final Fantasy currency.",
@@ -75,14 +75,14 @@ struct EntryCommandTests {
         ])
         try await fieldsCmd.run()
 
-        var attestCmd = try EntryCommand.parse([
+        var attestCmd = try CreateCommand.parse([
             aliceSubject,
             "--attest", skeyURL.path,
             "--directory", dir.path
         ])
         try await attestCmd.run()
 
-        var finalCmd = try EntryCommand.parse([
+        var finalCmd = try CreateCommand.parse([
             aliceSubject,
             "--finalize",
             "--directory", dir.path
@@ -105,17 +105,17 @@ struct EntryCommandTests {
         let skeyURL = dir.appendingPathComponent("alice.skey")
         try Data(aliceSkeyJSON.utf8).write(to: skeyURL)
 
-        var initCmd = try EntryCommand.parse(
+        var initCmd = try CreateCommand.parse(
             [aliceSubject, "--init", "--directory", dir.path]
         )
         try await initCmd.run()
 
-        var setName = try EntryCommand.parse(
+        var setName = try CreateCommand.parse(
             [aliceSubject, "--name", "Original", "--directory", dir.path]
         )
         try await setName.run()
 
-        var attest = try EntryCommand.parse(
+        var attest = try CreateCommand.parse(
             [aliceSubject, "--attest", skeyURL.path, "--directory", dir.path]
         )
         try await attest.run()
@@ -124,7 +124,7 @@ struct EntryCommandTests {
         let signed = try RegistryFile.load(from: draftURL)
         #expect(signed.name?.signatures.count == 1)
 
-        var changeName = try EntryCommand.parse(
+        var changeName = try CreateCommand.parse(
             [aliceSubject, "--name", "ChangedName", "--directory", dir.path]
         )
         try await changeName.run()

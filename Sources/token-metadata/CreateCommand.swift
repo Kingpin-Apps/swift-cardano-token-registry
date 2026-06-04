@@ -2,9 +2,9 @@ import ArgumentParser
 import Foundation
 import SwiftCardanoTokenRegistry
 
-struct EntryCommand: AsyncParsableCommand {
+struct CreateCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        commandName: "entry",
+        commandName: "create",
         abstract: "Create or edit a draft metadata entry."
     )
 

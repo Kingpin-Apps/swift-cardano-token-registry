@@ -6,7 +6,7 @@ The package ships three products:
 
 - `SwiftCardanoTokenRegistry` — types, validators, attestation, policy evaluation, file I/O.
 - `SwiftCardanoTokenRegistryClient` — read-only HTTP client over the `metadata-server` API.
-- `token-metadata-creator` — standalone CLI binary (creates, validates, queries).
+- `token-metadata` — standalone CLI binary (creates, validates, queries).
 
 ## Library usage
 
@@ -25,25 +25,25 @@ Build and run with Swift Package Manager:
 
 ```sh
 swift build
-.build/debug/token-metadata-creator --help
+.build/debug/token-metadata --help
 ```
 
-Mirrors the upstream Haskell tool's surface, plus a new `query` subcommand:
+Three subcommands:
 
 ```sh
-# Create and sign a draft
-token-metadata-creator entry <subject> --init
-token-metadata-creator entry <subject> --name "ADA" --description "..." --policy <hex>
-token-metadata-creator entry <subject> --attest path/to/policy.skey
-token-metadata-creator entry <subject> --finalize
+# Create and sign a draft, then finalize to <subject>.json
+token-metadata create <subject> --init
+token-metadata create <subject> --name "ADA" --description "..." --policy <hex>
+token-metadata create <subject> --attest path/to/policy.skey
+token-metadata create <subject> --finalize
 
 # Validate (single entry or as an update vs prior)
-token-metadata-creator validate <subject>.json
-token-metadata-creator validate <new>.json <old>.json
+token-metadata validate <subject>.json
+token-metadata validate <new>.json <old>.json
 
 # Query the metadata-server (mainnet by default)
-token-metadata-creator query <subject>
-token-metadata-creator query <subject> --endpoint preprod
+token-metadata query <subject>
+token-metadata query <subject> --endpoint preprod
 ```
 
 Implementation plan: [.agents/plan.md](.agents/plan.md).
