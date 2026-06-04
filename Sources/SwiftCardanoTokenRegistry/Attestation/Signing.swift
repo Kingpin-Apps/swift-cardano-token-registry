@@ -24,9 +24,13 @@ extension ExtendedSigningKeyProtocol {
         let signature = try sign(data: digest)
         // Extended-key payload layout: privateKey(64) || publicKey(32) || chainCode(32).
         // Attestation signatures store only the 32-byte Ed25519 public key.
-        let publicKey = payload[64..<96]
+        guard payload.count >= 96 else {
+            throw TokenRegistryError.signing(
+                "extended signing key payload is \(payload.count) bytes, need at least 96")
+        }
+        let publicKey = payload.subdata(in: 64..<96)
         return AttestationSignature(
-            publicKey: Data(publicKey),
+            publicKey: publicKey,
             signature: signature
         )
     }
