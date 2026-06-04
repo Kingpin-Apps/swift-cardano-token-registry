@@ -1,5 +1,5 @@
 {
-  "originHash" : "18781cc4abf0ea948669e5341a662da219c25123e3d4421677e5afb2c913dc2c",
+  "originHash" : "0d05480a0ee66d3b52839702fea7c7edf9a5ba655a33ccc51df02e6ed491a853",
   "pins" : [
     {
       "identity" : "base32",
@@ -152,6 +152,15 @@
       "state" : {
         "revision" : "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
         "version" : "1.1.1"
+      }
+    },
+    {
+      "identity" : "swift-version-file-plugin",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/mgacy/swift-version-file-plugin",
+      "state" : {
+        "revision" : "23349c4f7c66eed19dee3cccd186e131eebc503f",
+        "version" : "0.2.1"
       }
     },
     {

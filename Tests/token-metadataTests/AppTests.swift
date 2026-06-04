@@ -8,8 +8,8 @@ struct AppTests {
         #expect(App.configuration.commandName == "token-metadata")
     }
 
-    @Test func registersThreeSubcommands() {
+    @Test func registersAllSubcommands() {
         let names = App.configuration.subcommands.compactMap { $0.configuration.commandName }.sorted()
-        #expect(names == ["create", "query", "validate"])
+        #expect(names == ["create", "query", "validate", "version"])
     }
 }

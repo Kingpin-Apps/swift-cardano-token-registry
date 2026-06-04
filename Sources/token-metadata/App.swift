@@ -9,9 +9,10 @@ struct App: AsyncParsableCommand {
         `create`   — create or edit a draft metadata file for a subject.
         `validate` — check a single entry or an old/new update pair.
         `query`    — fetch metadata for a subject from a metadata-server.
+        `version`  — print the current version.
         """,
-        version: "0.1.0",
-        subcommands: [CreateCommand.self, ValidateCommand.self, QueryCommand.self],
+        version: Version.number,
+        subcommands: [CreateCommand.self, ValidateCommand.self, QueryCommand.self, VersionCommand.self],
         defaultSubcommand: nil
     )
 }
