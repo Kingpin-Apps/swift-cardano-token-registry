@@ -19,8 +19,10 @@ token-metadata query <subject> [--endpoint <name-or-url>] [--skip-validation]
 | Name | URL |
 |---|---|
 | `mainnet` (default) | `https://tokens.cardano.org` |
-| `preprod` | `https://metadata.cardano-testnet.iohkdev.io` |
+| `preprod` | `https://metadata.world.dev.cardano.org` |
 | `preview` | `https://metadata.world.dev.cardano.org` |
+
+The preprod and preview testnets share one metadata server.
 
 Pass a full URL to hit a self-hosted or alternate-network metadata server:
 

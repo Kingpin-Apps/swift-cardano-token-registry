@@ -13,6 +13,14 @@ struct EndpointTests {
         #expect(Endpoint.preprod.host != nil)
     }
 
+    @Test func preprodIsSharedTestnetServer() {
+        #expect(Endpoint.preprod.absoluteString == "https://metadata.world.dev.cardano.org")
+    }
+
+    @Test func testnetsShareOneServer() {
+        #expect(Endpoint.preprod == Endpoint.preview)
+    }
+
     @Test func previewIsResolvable() {
         #expect(Endpoint.preview.host != nil)
     }
