@@ -1,3 +1,9 @@
+## 0.2.1 (2026-09-26)
+
+### Fix
+
+- point preprod at the live testnet metadata server
+
 ## 0.2.0 (2026-06-04)
 
 ### Feat
