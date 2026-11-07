@@ -25,8 +25,8 @@ enum Fixtures {
     static let caroleSeedHex =
         "a27a677bba62a1ab1934084fc6d820d59229a29a1d92401fd96a26ee6c072dd7"
 
-    static func aliceSigningKey() -> PaymentExtendedSigningKey {
-        PaymentExtendedSigningKey(
+    static func aliceSigningKey() throws -> PaymentExtendedSigningKey {
+        try PaymentExtendedSigningKey(
             payload: Data(hexString: aliceExtPayloadHex)!,
             type: PaymentExtendedSigningKey.TYPE,
             description: PaymentExtendedSigningKey.DESCRIPTION
@@ -46,7 +46,7 @@ enum Fixtures {
         var name = Attested(value: try WellKnown.Name("ギル"))
         var desc = Attested(value: try WellKnown.Description("Currency."))
         if signed {
-            let key = aliceSigningKey()
+            let key = try aliceSigningKey()
             try name.sign(subject: aliceSubject, with: key)
             try desc.sign(subject: aliceSubject, with: key)
         }

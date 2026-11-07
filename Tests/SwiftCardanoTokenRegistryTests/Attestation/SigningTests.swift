@@ -26,7 +26,7 @@ struct SigningTests {
             property: try WellKnown.Name("AliceToken"),
             sequenceNumber: 0
         )
-        let key = Fixtures.aliceSigningKey()
+        let key = try Fixtures.aliceSigningKey()
         let sig = try key.makeAttestationSignature(for: hashes)
 
         #expect(sig.publicKey.count == 32)
@@ -37,7 +37,7 @@ struct SigningTests {
     @Test func extendedKeyDerivesPublicKeyFromPayloadBytes64to96() throws {
         // The 32-byte Ed25519 pubkey embedded in the BIP32-Ed25519 payload at bytes 64..96
         // is what attestations expose.
-        let key = Fixtures.aliceSigningKey()
+        let key = try Fixtures.aliceSigningKey()
         let expected = key.payload[64..<96]
         let hashes = try HashesForAttestation.make(
             subject: Fixtures.aliceSubject,
