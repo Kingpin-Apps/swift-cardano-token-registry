@@ -54,6 +54,9 @@ struct CreateCommand: AsyncParsableCommand {
     @Flag(name: [.short, .long], help: "Validate and rename `<subject>.json.draft` to `<subject>.json`.")
     var finalize: Bool = false
 
+    @Flag(name: .long, help: "With --finalize, accept an entry with no policy (for a token minted by a Plutus script).")
+    var allowMissingPolicy: Bool = false
+
     @Option(name: .long, help: "Working directory (defaults to CWD).")
     var directory: String?
 
@@ -72,23 +75,23 @@ struct CreateCommand: AsyncParsableCommand {
         }
 
         if let name = name {
-            entry.name = applyValue(try WellKnown.Name(name), into: entry.name)
+            entry.name = try applyValue(WellKnown.Name(name), into: entry.name)
         }
         if let description = description {
-            entry.description = applyValue(try WellKnown.Description(description), into: entry.description)
+            entry.description = try applyValue(WellKnown.Description(description), into: entry.description)
         }
         if let ticker = ticker {
-            entry.ticker = applyValue(try WellKnown.Ticker(ticker), into: entry.ticker)
+            entry.ticker = try applyValue(WellKnown.Ticker(ticker), into: entry.ticker)
         }
         if let url = url {
-            entry.url = applyValue(try WellKnown.Url(url), into: entry.url)
+            entry.url = try applyValue(WellKnown.Url(url), into: entry.url)
         }
         if let logoPath = logo {
             let bytes = try Data(contentsOf: URL(fileURLWithPath: logoPath))
-            entry.logo = applyValue(try WellKnown.Logo(data: bytes), into: entry.logo)
+            entry.logo = try applyValue(WellKnown.Logo(data: bytes), into: entry.logo)
         }
         if let decimals = decimals {
-            entry.decimals = applyValue(try WellKnown.Decimals(decimals), into: entry.decimals)
+            entry.decimals = try applyValue(WellKnown.Decimals(decimals), into: entry.decimals)
         }
         if let policy = policy {
             entry.policy = try PolicyLoader.load(from: policy)
@@ -102,7 +105,8 @@ struct CreateCommand: AsyncParsableCommand {
         try RegistryFile.save(entry, to: draftURL)
 
         if finalize {
-            let issues = entry.validate(options: .finalize)
+            let issues = entry.validate(options: EntryValidationOptions(
+                requireMinimumFields: true, allowMissingPolicy: allowMissingPolicy))
             guard issues.isEmpty else {
                 for issue in issues {
                     FileHandle.standardError.write(Data("✗ \(issue.description)\n".utf8))
@@ -117,15 +121,15 @@ struct CreateCommand: AsyncParsableCommand {
     private func applyValue<P: WellKnownProperty>(
         _ value: P,
         into existing: Attested<P>?
-    ) -> Attested<P> {
+    ) throws -> Attested<P> {
         guard var current = existing else {
             return Attested(value: value)
         }
-        if current.value == value {
+        if try value.isSigned(as: current.value) {
             return current   // idempotent edit; don't churn sequence/signatures
         }
         current.value = value
-        current.sequenceNumber = SequenceNumber(current.sequenceNumber.value + 1)
+        current.sequenceNumber = try current.sequenceNumber.next()
         current.signatures = []  // value changed → invalidate any prior attestations
         return current
     }

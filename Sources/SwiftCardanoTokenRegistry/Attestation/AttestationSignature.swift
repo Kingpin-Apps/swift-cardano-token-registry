@@ -19,10 +19,10 @@ public struct AttestationSignature: Hashable, Sendable, Codable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let pubHex = try c.decode(String.self, forKey: .publicKey)
         let sigHex = try c.decode(String.self, forKey: .signature)
-        guard let pub = Data(hexString: pubHex) else {
+        guard let pub = Data(strictHex: pubHex) else {
             throw TokenRegistryError.decoding("attestation signature: invalid publicKey hex")
         }
-        guard let sig = Data(hexString: sigHex) else {
+        guard let sig = Data(strictHex: sigHex) else {
             throw TokenRegistryError.decoding("attestation signature: invalid signature hex")
         }
         self.publicKey = pub

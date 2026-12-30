@@ -99,4 +99,37 @@ struct RegistryFileTests {
         let reloaded = try RegistryFile.load(from: final)
         #expect(reloaded.name?.value == entry.name?.value)
     }
+
+    @Test func finalizeWithoutDraftKeepsCanonical() throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let canonical = RegistryFile.canonicalURL(for: Fixtures.aliceSubject, in: dir)
+        try RegistryFile.save(try Fixtures.aliceEntry(), to: canonical)
+
+        #expect(throws: CocoaError.self) {
+            _ = try RegistryFile.finalize(draftAt: RegistryFile.draftURL(for: Fixtures.aliceSubject, in: dir))
+        }
+        #expect(try RegistryFile.load(from: canonical).name?.value.value == "ギル")
+    }
+
+    @Test func finalizeRejectsFileThatIsNotADraft() throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let other = dir.appendingPathComponent("notes")
+        let json = dir.appendingPathComponent("notes.json")
+        try Data("keep".utf8).write(to: other)
+        try Data("{}".utf8).write(to: json)
+
+        #expect(throws: TokenRegistryError.self) { _ = try RegistryFile.finalize(draftAt: json) }
+        #expect(try Data(contentsOf: other) == Data("keep".utf8))
+        #expect(FileManager.default.fileExists(atPath: json.path))
+    }
+
+    @Test func loadStopsReadingPastTheLimit() {
+        #expect(throws: TokenRegistryError.self) {
+            _ = try RegistryFile.load(from: URL(fileURLWithPath: "/dev/zero"))
+        }
+    }
 }

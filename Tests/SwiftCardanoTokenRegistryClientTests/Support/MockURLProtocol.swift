@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// URLProtocol-based stub for `URLSession` testing. Register responses with
 /// `MockURLProtocol.setResponse(.ok(body), for: url)` before issuing requests
@@ -11,6 +14,7 @@ final class MockURLProtocol: URLProtocol, @unchecked Sendable {
         case ok(Data)
         case status(Int, Data)
         case error(any Error)
+        case redirect(to: URL)
     }
 
     nonisolated(unsafe) private static var responses: [URL: Response] = [:]
@@ -66,6 +70,11 @@ final class MockURLProtocol: URLProtocol, @unchecked Sendable {
             let http = HTTPURLResponse(url: url, statusCode: code, httpVersion: nil, headerFields: nil)!
             client?.urlProtocol(self, didReceive: http, cacheStoragePolicy: .notAllowed)
             client?.urlProtocol(self, didLoad: data)
+        case .redirect(let target):
+            // The session answers by stopping this load, unless it refuses the redirect.
+            let http = HTTPURLResponse(url: url, statusCode: 302, httpVersion: nil, headerFields: ["Location": target.absoluteString])!
+            client?.urlProtocol(self, wasRedirectedTo: URLRequest(url: target), redirectResponse: http)
+            client?.urlProtocol(self, didReceive: http, cacheStoragePolicy: .notAllowed)
         case .error(let error):
             client?.urlProtocol(self, didFailWithError: error)
             return

@@ -46,4 +46,12 @@ struct SequenceNumberTests {
             _ = try JSONDecoder().decode(SequenceNumber.self, from: data)
         }
     }
+
+    @Test func nextAddsOne() throws {
+        #expect(try SequenceNumber(4).next() == SequenceNumber(5))
+    }
+
+    @Test func nextThrowsAtTheMaximum() {
+        #expect(throws: TokenRegistryError.self) { try SequenceNumber(Int.max).next() }
+    }
 }

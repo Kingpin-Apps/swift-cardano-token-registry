@@ -56,4 +56,22 @@ struct AttestationSignatureTests {
         let decoded = try JSONDecoder().decode(AttestationSignature.self, from: data)
         #expect(decoded == original)
     }
+
+    @Test(arguments: ["abc", "abcdz", "+0", "0xab", " ab ", "\u{FF11}1"])
+    func rejectsLooseHex(_ hex: String) {
+        for (key, signature) in [(hex, "abcd"), ("abcd", hex)] {
+            #expect(throws: TokenRegistryError.self) {
+                _ = try JSONDecoder().decode(
+                    AttestationSignature.self,
+                    from: Data(#"{"publicKey":"\#(key)","signature":"\#(signature)"}"#.utf8))
+            }
+        }
+    }
+
+    @Test func acceptsUppercaseHex() throws {
+        let decoded = try JSONDecoder().decode(
+            AttestationSignature.self, from: Data(#"{"publicKey":"ABcd","signature":"09aF"}"#.utf8))
+        #expect(decoded.publicKey == Data([0xAB, 0xCD]))
+        #expect(decoded.signature == Data([0x09, 0xAF]))
+    }
 }

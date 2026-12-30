@@ -50,7 +50,7 @@ try RegistryFile.save(entry, to: url)
 
 Two presets, both expressed as ``EntryValidationOptions``:
 
-- ``EntryValidationOptions/lenient`` — checks signatures + policy. Missing fields are fine.
+- ``EntryValidationOptions/lenient`` — checks signatures + policy. Missing fields are fine, but a missing policy is not.
 - ``EntryValidationOptions/finalize`` — also requires `subject`, `name`, `description` (matches the upstream `--finalize` semantics).
 
 The full list of issues returned: see ``ValidationIssue``.

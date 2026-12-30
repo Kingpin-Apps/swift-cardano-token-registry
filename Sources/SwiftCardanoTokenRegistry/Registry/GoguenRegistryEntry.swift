@@ -30,7 +30,7 @@ public struct GoguenRegistryEntry: Sendable, Codable, Equatable {
         self.decimals = decimals
     }
 
-    enum CodingKeys: String, CodingKey {
+    package enum CodingKeys: String, CodingKey {
         case subject
         case policy
         case name

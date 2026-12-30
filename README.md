@@ -72,7 +72,13 @@ let client = RegistryClient()  // defaults to mainnet
 if let entry = try await client.fetchEntry(subject: subject) {
     let issues = entry.validate(options: .lenient)
 }
+
+// Many at once: one bad entry does not lose the others.
+let results = try await client.batchQueryResults(subjects: subjects)
+print(results.entries.count, results.failures)
 ```
+
+An entry with no policy cannot be authenticated, so it fails validation with `missingPolicy`. Set `EntryValidationOptions.allowMissingPolicy` for tokens minted by a Plutus script, which have no native script to give.
 
 ## CLI usage
 

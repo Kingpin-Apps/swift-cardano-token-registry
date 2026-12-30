@@ -16,6 +16,16 @@ public struct SequenceNumber: Hashable, Sendable, Codable, ExpressibleByIntegerL
         self.init(value)
     }
 
+    /// The next sequence number, for a changed value.
+    ///
+    /// - Throws: ``TokenRegistryError/validation(_:)`` when this is the largest there is.
+    public func next() throws -> SequenceNumber {
+        guard value < Int.max else {
+            throw TokenRegistryError.validation("sequenceNumber \(value) cannot be increased")
+        }
+        return SequenceNumber(value + 1)
+    }
+
     public func cborHash() throws -> Data {
         let cbor = try Primitive.uint(UInt64(value)).toCBORData()
         return try blake2b256(cbor)

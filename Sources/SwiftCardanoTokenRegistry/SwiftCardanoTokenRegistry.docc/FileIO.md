@@ -40,9 +40,11 @@ try RegistryFile.save(entry, to: draftURL)
 let loaded = try RegistryFile.load(from: canonicalURL)
 ```
 
+An entry holds only the well-known properties. Any others in the file are not loaded, so saving the entry back leaves them out.
+
 ### Finalise
 
-``RegistryFile/finalize(draftAt:)`` performs the equivalent of the upstream `--finalize` step: it atomically renames `<subject>.json.draft` → `<subject>.json` (overwriting an existing canonical file). Call ``GoguenRegistryEntry/validate(options:)`` with ``EntryValidationOptions/finalize`` *before* finalising — the namespace doesn't enforce validation itself; that's the caller's responsibility so library users can use it for non-finalisation flows too.
+``RegistryFile/finalize(draftAt:)`` performs the equivalent of the upstream `--finalize` step: it atomically renames `<subject>.json.draft` → `<subject>.json` (overwriting an existing canonical file). A file whose name does not end in `.json.draft` is refused, and if the draft cannot be moved, an existing canonical file stays as it was. Call ``GoguenRegistryEntry/validate(options:)`` with ``EntryValidationOptions/finalize`` *before* finalising — the namespace doesn't enforce validation itself; that's the caller's responsibility so library users can use it for non-finalisation flows too.
 
 ```swift
 let issues = entry.validate(options: .finalize)

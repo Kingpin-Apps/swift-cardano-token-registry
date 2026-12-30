@@ -35,7 +35,7 @@ token-metadata query $SUBJECT --endpoint https://my-registry.example.com
 stdout receives the canonical JSON shape of the entry (sorted keys, no escaped slashes). stderr receives a validation summary:
 
 - `Validation: ✓ all attestations + policy match`, or
-- `Validation: N issue(s)` followed by a bullet for each issue description (see `ValidationIssue` in `SwiftCardanoTokenRegistry`).
+- `Validation: N issue(s)`, such as a missing policy, followed by a bullet for each issue description (see `ValidationIssue` in `SwiftCardanoTokenRegistry`).
 
 Pipe stdout to a file or `jq` to consume just the entry; the validation noise stays on stderr.
 
@@ -45,11 +45,13 @@ token-metadata query $SUBJECT > entry.json 2> validation.log
 
 ### Skip validation
 
-Use `--skip-validation` for raw transport-level fetches when the server may return entries that don't meet your application's strict validation (e.g. older entries with non-https URLs):
+Use `--skip-validation` to leave out the validation summary:
 
 ```sh
 token-metadata query $SUBJECT --skip-validation
 ```
+
+The entry must still decode: one with a field that breaks the registry's rules, such as a URL that is not https, is an error either way.
 
 ### Exit codes
 

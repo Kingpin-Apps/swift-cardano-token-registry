@@ -74,6 +74,31 @@ struct ValidateEntryTests {
         let issues = entry.validate()
         #expect(issues.contains(.attestationFailed(field: "name", signatureIndex: 0)))
     }
+
+    @Test(arguments: [EntryValidationOptions.lenient, .finalize])
+    func flagsMissingPolicy(_ options: EntryValidationOptions) throws {
+        var entry = try Fixtures.aliceEntry(signed: false)
+        entry.policy = nil
+        #expect(entry.validate(options: options) == [.missingPolicy])
+        entry.subject = nil
+        #expect(entry.validate(options: options) == [.missingPolicy, .missingField("subject")])
+    }
+
+    @Test func missingPolicyCanBeAllowed() throws {
+        var entry = try Fixtures.aliceEntry(signed: true)
+        entry.policy = nil
+        let options = EntryValidationOptions(requireMinimumFields: true, allowMissingPolicy: true)
+        #expect(entry.validate(options: options) == [])
+        // Signatures that are there must still verify.
+        entry.name?.sequenceNumber = 1
+        #expect(entry.validate(options: options) == [.attestationFailed(field: "name", signatureIndex: 0)])
+    }
+
+    @Test func flagsUnsignedFieldUnderPolicy() throws {
+        var entry = try Fixtures.aliceEntry(signed: true)
+        entry.name?.signatures = []
+        #expect(entry.validate() == [.policyEvaluationFailed(field: "name")])
+    }
 }
 
 
@@ -141,5 +166,44 @@ struct ValidateUpdateTests {
         new.ticker = nil
         let issues = validateUpdate(old: old, new: new, options: .finalize)
         #expect(issues == [])
+    }
+
+    @Test func flagsRemovedPolicyWhateverTheOptions() throws {
+        let old = try Fixtures.aliceEntry(signed: true)
+        let new = GoguenRegistryEntry(
+            subject: Fixtures.aliceSubject,
+            name: Attested(value: try WellKnown.Name("Hijacked"), sequenceNumber: 1),
+            description: Attested(value: try WellKnown.Description("x"), sequenceNumber: 1)
+        )
+        #expect(validateUpdate(old: old, new: new) == [.policyRemoved, .missingPolicy])
+        let options = EntryValidationOptions(allowMissingPolicy: true)
+        #expect(validateUpdate(old: old, new: new, options: options) == [.policyRemoved])
+        #expect(validateUpdate(old: new, new: new, options: options) == [])
+    }
+
+    @Test func requiresNewSequenceForDifferentUnicodeForm() throws {
+        func entry(_ name: String, _ sequence: SequenceNumber) throws -> GoguenRegistryEntry {
+            var entry = try Fixtures.aliceEntry(signed: true)
+            entry.name = Attested(value: try WellKnown.Name(name), sequenceNumber: sequence)
+            try entry.name?.sign(subject: Fixtures.aliceSubject, with: Fixtures.aliceSigningKey())
+            return entry
+        }
+        let composed = try entry("Caf\u{e9}", 0)
+        #expect(validateUpdate(old: composed, new: try entry("Cafe\u{301}", 0))
+            == [.sequenceNumberDidNotIncrease(field: "name", old: 0, new: 0)])
+        #expect(validateUpdate(old: composed, new: try entry("Cafe\u{301}", 1)) == [])
+        #expect(validateUpdate(old: composed, new: composed) == [])
+    }
+
+    @Test func rejectsLowerSequenceForUnchangedValue() throws {
+        var old = try Fixtures.aliceEntry(signed: false)
+        old.name?.sequenceNumber = 9
+        try old.name?.sign(subject: Fixtures.aliceSubject, with: Fixtures.aliceSigningKey())
+        var new = old
+        new.name?.sequenceNumber = 1
+        let issue = ValidationIssue.sequenceNumberDidNotIncrease(field: "name", old: 9, new: 1)
+        #expect(validateUpdate(old: old, new: new).contains(issue))
+        #expect(!validateUpdate(old: old, new: old).contains(where: { if case .sequenceNumberDidNotIncrease = $0 { true } else { false } }))
+        #expect(issue.description.contains("went down"))
     }
 }

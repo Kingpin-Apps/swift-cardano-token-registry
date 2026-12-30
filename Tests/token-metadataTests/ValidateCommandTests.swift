@@ -31,4 +31,19 @@ struct ValidateCommandTests {
             try await cmd.run()
         }
     }
+
+    @Test func rejectsEntryWithoutPolicyUnlessAllowed() async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("validate-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let entry = GoguenRegistryEntry(
+            subject: try Subject(String(repeating: "a", count: 56)),
+            name: Attested(value: try WellKnown.Name("USDC")),
+            description: Attested(value: try WellKnown.Description("x")))
+        try RegistryFile.save(entry, to: file)
+
+        var strict = try ValidateCommand.parse([file.path])
+        await #expect(throws: ExitCode.failure) { try await strict.run() }
+        var allowed = try ValidateCommand.parse([file.path, "--allow-missing-policy"])
+        try await allowed.run()
+    }
 }

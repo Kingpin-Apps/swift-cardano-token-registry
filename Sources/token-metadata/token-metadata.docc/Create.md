@@ -17,7 +17,7 @@ token-metadata create <subject>
     [--attest <skey-file>]
     [--attest-name] [--attest-description] [--attest-ticker]
     [--attest-url] [--attest-logo] [--attest-decimals]
-    [--finalize]
+    [--finalize] [--allow-missing-policy]
     [--directory <path>]
 ```
 
@@ -29,7 +29,7 @@ token-metadata create <subject>
 | `-n`, `--name` | Set the `name` field. 1–50 characters. |
 | `-d`, `--description` | Set the `description` field. ≤500 characters. |
 | `-t`, `--ticker` | Set the `ticker` field. 2–9 characters. |
-| `-u`, `--url` | Set the `url` field. https only, ≤250 characters. |
+| `-u`, `--url` | Set the `url` field. https only, percent-encoded, ≤250 characters. |
 | `-l`, `--logo` | Path to a PNG file. ≤65,536 bytes after PNG signature check. |
 | `--decimals` | Integer 0–255. |
 | `-p`, `--policy` | Policy as base16 CBOR hex (the upstream wire format). |
@@ -41,6 +41,7 @@ token-metadata create <subject>
 | `-L`, `--attest-logo` | Same for `logo`. |
 | `--attest-decimals` | Same for `decimals`. |
 | `-f`, `--finalize` | Validate (in `finalize` mode), then rename `.json.draft` → `.json`. |
+| `--allow-missing-policy` | With `--finalize`, accept an entry with no policy, for a token minted by a Plutus script. |
 | `--directory` | Working directory. Defaults to the current directory. |
 
 ### Key file formats

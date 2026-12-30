@@ -41,7 +41,7 @@ Each well-known property's initialiser enforces the registry's bounds at constru
 entry.name = Attested(value: try WellKnown.Name("ギル"))             // 1–50 UTF-16 chars
 entry.description = Attested(value: try WellKnown.Description("…")) // ≤500 chars
 entry.ticker = Attested(value: try WellKnown.Ticker("ADA"))         // 2–9 chars
-entry.url = Attested(value: try WellKnown.Url("https://…"))         // https only, ≤250 chars
+entry.url = Attested(value: try WellKnown.Url("https://…"))         // https only, percent-encoded, ≤250 chars
 entry.decimals = Attested(value: try WellKnown.Decimals(6))         // 0–255
 entry.logo = Attested(value: try WellKnown.Logo(data: pngBytes))    // PNG, ≤65,536 bytes
 ```

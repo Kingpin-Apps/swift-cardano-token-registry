@@ -37,12 +37,14 @@ Each call appends a new ``AttestationSignature`` to `attested.signatures`. The a
 
 ### Verification
 
-``Attested/verify(subject:)`` returns the subset of signatures that didn't validate. An empty array means every signature checks out:
+``Attested/verify(subject:)`` returns the subset of signatures that didn't validate. An empty array means that no signature is bad:
 
 ```swift
 let invalid = try attested.verify(subject: subject)
 guard invalid.isEmpty else { throw .badSignatures(invalid) }
 ```
+
+That alone does not make the value authentic: the array is also empty when there are no signatures at all, or when they are by keys that have nothing to do with the token. Check them against the policy as well, as below.
 
 ### Signatures only validate (subject, property, value, sequenceNumber) tuples
 
@@ -56,11 +58,13 @@ This is what enables the registry's update model: any field that changes between
 
 ### Verifying that signatures satisfy the policy
 
-A pile of valid Ed25519 signatures isn't enough — they must also satisfy the asset's monetary policy. ``WellKnown/Policy/evaluate(against:)`` evaluates the Mary-era native script (`scriptPubkey`, `scriptAll`, `scriptAny`, `scriptNofK`, plus time-lock cases) against the set of `blake2b-224(publicKey)` derived from the attestation signatures:
+A pile of valid Ed25519 signatures isn't enough — they must also satisfy the asset's monetary policy. ``WellKnown/Policy/evaluate(against:)`` evaluates the Mary-era native script (`scriptPubkey`, `scriptAll`, `scriptAny`, `scriptNofK`, plus time-lock cases) against the set of `blake2b-224(publicKey)` derived from the attestation signatures. It looks at their public keys only, so pass it only signatures that you have verified:
 
 ```swift
 let policy = try WellKnown.Policy(hex: policyHex)
-let satisfied = try policy.evaluate(against: attested.signatures)
+let hashes = try attested.hashes(subject: subject)
+let verified = attested.signatures.filter { $0.verify(against: hashes) }
+let satisfied = try policy.evaluate(against: verified)
 ```
 
 Time-lock cases (`invalidBefore` / `invalidHereAfter`) always pass — the creator has no transaction-level validity interval, and a previously-valid entry may become invalid later in time once the chain reaches the locked slot.

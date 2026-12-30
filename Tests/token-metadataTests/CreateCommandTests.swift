@@ -168,4 +168,48 @@ struct CreateCommandTests {
         let third = try RegistryFile.load(from: draftURL)
         #expect(third.name?.sequenceNumber == SequenceNumber(1))
     }
+
+    @Test func changeAtMaximumSequenceNumberThrows() async throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let draftURL = dir.appendingPathComponent("\(aliceSubject).json.draft")
+        let entry = GoguenRegistryEntry(
+            subject: try Subject(aliceSubject),
+            name: Attested(value: try WellKnown.Name("A"), sequenceNumber: SequenceNumber(Int.max)))
+        try RegistryFile.save(entry, to: draftURL)
+
+        var change = try CreateCommand.parse([aliceSubject, "--name", "B", "--directory", dir.path])
+        await #expect(throws: TokenRegistryError.self) { try await change.run() }
+        #expect(try RegistryFile.load(from: draftURL).name?.value.value == "A")
+    }
+
+    @Test func changeOfUnicodeFormIsAnEdit() async throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        var create = try CreateCommand.parse([aliceSubject, "--init", "--name", "Caf\u{e9}", "--directory", dir.path])
+        try await create.run()
+        var change = try CreateCommand.parse([aliceSubject, "--name", "Cafe\u{301}", "--directory", dir.path])
+        try await change.run()
+
+        let entry = try RegistryFile.load(from: dir.appendingPathComponent("\(aliceSubject).json.draft"))
+        #expect(entry.name?.value.value.unicodeScalars.count == 5)
+        #expect(entry.name?.sequenceNumber == SequenceNumber(1))
+    }
+
+    @Test func finalizeNeedsAPolicyUnlessAllowed() async throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let finalURL = dir.appendingPathComponent("\(aliceSubject).json")
+
+        let arguments = [aliceSubject, "--finalize", "--directory", dir.path]
+        var create = try CreateCommand.parse(arguments + ["--init", "--name", "A", "--description", "B"])
+        await #expect(throws: ExitCode.failure) { try await create.run() }
+        #expect(!FileManager.default.fileExists(atPath: finalURL.path))
+
+        var allowed = try CreateCommand.parse(arguments + ["--allow-missing-policy"])
+        try await allowed.run()
+        #expect(FileManager.default.fileExists(atPath: finalURL.path))
+    }
 }

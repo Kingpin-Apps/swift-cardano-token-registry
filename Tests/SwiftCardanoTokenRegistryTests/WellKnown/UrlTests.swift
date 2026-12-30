@@ -56,4 +56,24 @@ struct UrlTests {
         let decoded = try JSONDecoder().decode(WellKnown.Url.self, from: data)
         #expect(decoded == u)
     }
+
+    /// Each would be stored as different text from what was given and signed.
+    @Test(arguments: ["https://example.com/\u{e9}", "https://example.com/a b", "https://example.com/\u{212A}"])
+    func rejectsTextThatIsNotPercentEncoded(_ raw: String) {
+        #expect(throws: TokenRegistryError.self) { _ = try WellKnown.Url(raw) }
+    }
+
+    @Test func acceptsPercentEncodedText() throws {
+        #expect(try WellKnown.Url("https://example.com/%C3%A9").value.absoluteString == "https://example.com/%C3%A9")
+    }
+
+    @Test(arguments: ["https:foo", "https://", "https:///path"])
+    func rejectsMissingHost(_ raw: String) {
+        #expect(throws: TokenRegistryError.self) { _ = try WellKnown.Url(raw) }
+    }
+
+    @Test(arguments: ["https://cardano.org@example.com", "https://user:pass@example.com/"])
+    func rejectsUserInfo(_ raw: String) {
+        #expect(throws: TokenRegistryError.self) { _ = try WellKnown.Url(raw) }
+    }
 }

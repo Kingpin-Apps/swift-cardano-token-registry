@@ -14,19 +14,24 @@ struct ValidateCommand: AsyncParsableCommand {
     @Argument(help: "Optional path to the prior entry; when present, the file is validated as an update.")
     var prior: String?
 
+    @Flag(name: .long, help: "Accept an entry with no policy (for a token minted by a Plutus script).")
+    var allowMissingPolicy: Bool = false
+
     mutating func run() async throws {
         let newEntry = try RegistryFile.load(from: URL(fileURLWithPath: file))
 
+        let options = EntryValidationOptions(requireMinimumFields: true, allowMissingPolicy: allowMissingPolicy)
         let issues: [ValidationIssue]
         if let priorPath = prior {
             let oldEntry = try RegistryFile.load(from: URL(fileURLWithPath: priorPath))
-            issues = validateUpdate(old: oldEntry, new: newEntry, options: .finalize)
+            issues = validateUpdate(old: oldEntry, new: newEntry, options: options)
         } else {
-            issues = newEntry.validate(options: .finalize)
+            issues = newEntry.validate(options: options)
         }
 
         if issues.isEmpty {
-            print("✓ \(URL(fileURLWithPath: file).lastPathComponent) is valid.")
+            let note = newEntry.policy == nil ? " It has no policy, so nothing shows who wrote it." : ""
+            print("✓ \(URL(fileURLWithPath: file).lastPathComponent) is valid.\(note)")
             return
         }
 

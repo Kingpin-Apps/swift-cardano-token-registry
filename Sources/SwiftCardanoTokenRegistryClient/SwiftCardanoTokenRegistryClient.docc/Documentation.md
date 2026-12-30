@@ -59,17 +59,30 @@ let entries = try await client.batchQuery(
 )
 ```
 
+``RegistryClient/batchQuery(subjects:properties:)`` throws if any one entry in the answer is unusable. To keep the good ones, and learn which failed and why, use ``RegistryClient/batchQueryResults(subjects:properties:)``:
+
+```swift
+let results = try await client.batchQueryResults(subjects: subjects)
+for failure in results.failures {
+    print(failure.subject?.value ?? "unknown subject", failure.error)
+}
+```
+
+An entry fetched without its `policy` property cannot be authenticated, and `validate(options:)` says so.
+
 ### Testability
 
 ``RegistryClient`` accepts an injectable `URLSession`, so tests stub responses via `URLProtocol` without touching the network. See the `MockURLProtocol` pattern in the package's `Tests/SwiftCardanoTokenRegistryClientTests/Support/` for a working example.
 
 ### Errors
 
-All errors come back as ``ClientError``. The three response paths are explicit:
+Problems with an answer come back as ``ClientError``; transport errors, such as being offline, are `URLSession`'s own.
 
-- A `200` with a body decodes into the expected type.
-- A `200` with an empty body returns `nil` (the upstream "no data" convention).
-- A `404` throws ``ClientError/notFound(subject:)`` so callers can fall through to "this subject isn't in the registry."
+- A `200` with a body decodes into the expected type, or throws ``ClientError/decoding(underlying:)``. So does an entry for another subject than the one asked for.
+- A `200` with an empty body returns `nil`, or an empty list for a batch (the upstream "no data" convention).
+- A `404` returns `nil` for an entry or a property. For a batch it throws ``ClientError/httpStatus(code:body:)``, as the endpoint answers unknown subjects with an empty list, so a `404` means the base URL is wrong.
+- A redirect to another scheme, host or port is not followed, and throws ``ClientError/httpStatus(code:body:)`` with the redirect's status.
+- An answer larger than the entries asked for could need throws. ``RegistryClient/maxResponseBytes`` caps any answer, at 64 MiB unless you set it; split very large batches, or raise it.
 
 ## Topics
 
@@ -82,6 +95,8 @@ All errors come back as ``ClientError``. The three response paths are explicit:
 
 - ``BatchQueryRequest``
 - ``BatchQueryResponse``
+- ``BatchQueryResults``
+- ``BatchQueryFailure``
 
 ### Errors
 

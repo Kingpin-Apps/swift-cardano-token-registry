@@ -3,10 +3,16 @@ import SwiftCardanoCore
 
 public enum ValidationIssue: Equatable, Sendable {
     case missingField(String)
+    /// The entry has no policy, so nothing shows that its author controls the token.
+    case missingPolicy
+    /// An update leaves out the policy that the entry had.
+    case policyRemoved
     case policyDoesNotMatchSubject(expectedPrefix: String, subject: String)
     case attestationFailed(field: String, signatureIndex: Int)
     case policyEvaluationFailed(field: String)
     case subjectMismatch(old: String, new: String)
+    /// An update changes a value without a larger sequence number, or takes the
+    /// sequence number of an unchanged value down.
     case sequenceNumberDidNotIncrease(field: String, old: Int, new: Int)
     case fileTooLarge(maxBytes: Int, actualBytes: Int)
     case fileNameDoesNotMatchSubject(baseName: String, subject: String)
@@ -17,6 +23,10 @@ extension ValidationIssue: CustomStringConvertible {
         switch self {
         case .missingField(let name):
             return "Missing field: \(name)"
+        case .missingPolicy:
+            return "Missing policy: nothing shows that the entry's author controls the token."
+        case .policyRemoved:
+            return "Update removes the policy."
         case .policyDoesNotMatchSubject(let prefix, let subject):
             return "Policy hash '\(prefix)' is not a prefix of subject '\(subject)'."
         case .attestationFailed(let field, let idx):
@@ -26,6 +36,9 @@ extension ValidationIssue: CustomStringConvertible {
         case .subjectMismatch(let old, let new):
             return "Update changes subject: '\(old)' → '\(new)'."
         case .sequenceNumberDidNotIncrease(let field, let old, let new):
+            if new < old {
+                return "Field '\(field)' sequence number went down: \(old) → \(new)."
+            }
             return "Field '\(field)' value changed, but sequence number did not increase: \(old) → \(new)."
         case .fileTooLarge(let max, let actual):
             return "File size \(actual) bytes exceeds maximum \(max) bytes."
@@ -39,8 +52,16 @@ public struct EntryValidationOptions: Sendable {
     /// Require subject, name, and description (matches `--finalize` semantics).
     public var requireMinimumFields: Bool
 
-    public init(requireMinimumFields: Bool = false) {
+    /// Accept an entry with no policy, as for a token minted by a Plutus script,
+    /// which has no native script to give.
+    ///
+    /// Such an entry's signatures are checked, but not whose keys made them or
+    /// whether there are any: with no other issue it is well-formed, not authentic.
+    public var allowMissingPolicy: Bool
+
+    public init(requireMinimumFields: Bool = false, allowMissingPolicy: Bool = false) {
         self.requireMinimumFields = requireMinimumFields
+        self.allowMissingPolicy = allowMissingPolicy
     }
 
     public static let lenient = EntryValidationOptions(requireMinimumFields: false)
@@ -48,11 +69,17 @@ public struct EntryValidationOptions: Sendable {
 }
 
 extension GoguenRegistryEntry {
-    /// Validate a single entry: required fields + signature verification + policy/subject prefix.
-    /// Policy script evaluation (whether signatures satisfy the monetary script) is performed
-    /// separately in `evaluatePolicy(...)` once that lands in Phase 3.
+    /// Validate a single entry: required fields, a policy whose hash is the subject's
+    /// prefix, signatures that verify, and signatures on every field that satisfy the policy.
+    ///
+    /// An entry with no policy gives ``ValidationIssue/missingPolicy`` unless
+    /// ``EntryValidationOptions/allowMissingPolicy`` is set.
     public func validate(options: EntryValidationOptions = .lenient) -> [ValidationIssue] {
         var issues: [ValidationIssue] = []
+
+        if policy == nil, !options.allowMissingPolicy {
+            issues.append(.missingPolicy)
+        }
 
         guard let subject = subject else {
             issues.append(.missingField("subject"))
@@ -129,6 +156,11 @@ extension GoguenRegistryEntry {
     }
 }
 
+/// Validate `new` as an update to `old`: the same subject, the policy kept, larger
+/// sequence numbers on changed values and none that go down, and `new` valid in itself.
+///
+/// An update that drops the policy `old` had gives ``ValidationIssue/policyRemoved``
+/// whatever the options.
 public func validateUpdate(
     old: GoguenRegistryEntry,
     new: GoguenRegistryEntry,
@@ -139,6 +171,10 @@ public func validateUpdate(
     if let oldSubject = old.subject, let newSubject = new.subject,
        oldSubject != newSubject {
         issues.append(.subjectMismatch(old: oldSubject.value, new: newSubject.value))
+    }
+
+    if old.policy != nil, new.policy == nil {
+        issues.append(.policyRemoved)
     }
 
     checkSequence(old.name, new.name, field: "name", &issues)
@@ -159,12 +195,13 @@ private func checkSequence<P: WellKnownProperty>(
     _ issues: inout [ValidationIssue]
 ) {
     guard let old = old, let new = new else { return }
-    guard old.value != new.value else { return }
-    if new.sequenceNumber.value <= old.sequenceNumber.value {
+    let (before, after) = (old.sequenceNumber.value, new.sequenceNumber.value)
+    let unchanged = (try? new.value.isSigned(as: old.value)) ?? false
+    if unchanged ? after < before : after <= before {
         issues.append(.sequenceNumberDidNotIncrease(
             field: field,
-            old: old.sequenceNumber.value,
-            new: new.sequenceNumber.value
+            old: before,
+            new: after
         ))
     }
 }

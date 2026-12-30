@@ -14,10 +14,13 @@ public enum RegistryFile {
     }
 
     public static func load(from url: URL) throws -> GoguenRegistryEntry {
-        let data = try Data(contentsOf: url)
+        let file = try FileHandle(forReadingFrom: url)
+        defer { try? file.close() }
+        // One byte past the limit shows that a file is too large, however large.
+        let data = try file.read(upToCount: maxBytes + 1) ?? Data()
         guard data.count <= maxBytes else {
             throw TokenRegistryError.validation(
-                "file \(url.lastPathComponent) is \(data.count) bytes, exceeds maximum \(maxBytes)"
+                "file \(url.lastPathComponent) exceeds maximum \(maxBytes) bytes"
             )
         }
         return try JSONDecoder().decode(GoguenRegistryEntry.self, from: data)
@@ -35,13 +38,27 @@ public enum RegistryFile {
         try data.write(to: url, options: .atomic)
     }
 
-    /// Move `<subject>.json.draft` to `<subject>.json`. Returns the final URL.
+    /// Move `<subject>.json.draft` to `<subject>.json`, in one step that replaces
+    /// a file already there. Returns the final URL.
+    ///
+    /// - Throws: When `draftURL` does not end in `.json.draft`, or cannot be
+    ///   moved; a file already at the final URL is then left as it was.
     public static func finalize(draftAt draftURL: URL) throws -> URL {
-        let finalURL = draftURL.deletingPathExtension()
-        if FileManager.default.fileExists(atPath: finalURL.path) {
-            try FileManager.default.removeItem(at: finalURL)
+        guard draftURL.lastPathComponent.hasSuffix(".\(draftExtension)") else {
+            throw TokenRegistryError.validation(
+                "\(draftURL.lastPathComponent) is not a draft: its name must end in .\(draftExtension)"
+            )
         }
-        try FileManager.default.moveItem(at: draftURL, to: finalURL)
+        let finalURL = draftURL.deletingPathExtension()
+        guard rename(draftURL.path, finalURL.path) == 0 else {
+            let code = errno
+            throw CocoaError(
+                code == ENOENT ? .fileNoSuchFile : .fileWriteUnknown,
+                userInfo: [
+                    NSFilePathErrorKey: draftURL.path,
+                    NSUnderlyingErrorKey: NSError(domain: NSPOSIXErrorDomain, code: Int(code)),
+                ])
+        }
         return finalURL
     }
 
