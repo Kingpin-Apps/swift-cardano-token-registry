@@ -1,3 +1,9 @@
+## 0.3.0 (2026-12-30)
+
+### Fix
+
+- report entries without a policy and check registry answers
+
 ## 0.2.4 (2026-11-07)
 
 ## 0.2.3 (2026-11-06)
