@@ -128,4 +128,4 @@ This is a direct port of [`input-output-hk/offchain-metadata-tools/token-metadat
 
 ## License
 
-Apache-2.0.
+Apache-2.0. See [LICENSE](LICENSE).
