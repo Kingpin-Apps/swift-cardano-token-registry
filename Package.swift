@@ -28,7 +28,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.6.2"),
         .package(url: "https://github.com/apple/swift-crypto.git", from: "4.5.0"),
         .package(url: "https://github.com/Kingpin-Apps/swift-cbor-codable.git", from: "0.5.0"),
-        .package(url: "https://github.com/Kingpin-Apps/swift-cardano-core.git", from: "0.12.1"),
+        .package(url: "https://github.com/Kingpin-Apps/swift-cardano-core.git", from: "0.13.1"),
         .package(url: "https://github.com/Kingpin-Apps/swift-nacl.git", .upToNextMinor(from: "2.0.0")),
         .package(url: "https://github.com/mgacy/swift-version-file-plugin", from: "0.2.1"),
     ],

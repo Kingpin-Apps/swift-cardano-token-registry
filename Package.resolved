@@ -1,5 +1,5 @@
 {
-  "originHash" : "13d7a708f47713b03a01d08212d30e8e9af7b46dea5130e401363dcc1b7bc8db",
+  "originHash" : "8b9e416d309c22e78fa8a0232e608db71122e7bcbd648bc2956473156507a10d",
   "pins" : [
     {
       "identity" : "base32",
@@ -69,8 +69,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Kingpin-Apps/swift-cardano-core.git",
       "state" : {
-        "revision" : "6262a7cc44dcb74575a426abe44b5c0e157cb42b",
-        "version" : "0.12.1"
+        "revision" : "039eac59d87e3652a54cc8483b45d0734b251903",
+        "version" : "0.13.1"
       }
     },
     {
